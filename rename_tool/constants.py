@@ -26,5 +26,6 @@ SUFFIXES = sorted(
     reverse=True
 )
 
-TOOL_VERSION = "V3.8"
-TOOL_DATE = "26/11/2026"
+TOOL_VERSION = "V4.0"
+TOOL_DATE = "05/12/2026"
+TOOL_AUTHOR = "JaimeBM ~ https://github.com/JBMOL"

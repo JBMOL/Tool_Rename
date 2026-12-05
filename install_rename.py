@@ -8,7 +8,7 @@ import maya.mel as mel
 
 
 TOOL_NAME = "Rename Tool"
-TOOL_VERSION = "V3.8"
+TOOL_VERSION = "V4.0"
 TOOL_AUTHOR = "JaimeBM"
 PACKAGE_NAME = "rename_tool"
 LAUNCHER_NAME = "RenameTool_Launcher.py"

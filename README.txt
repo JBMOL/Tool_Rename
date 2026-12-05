@@ -1,4 +1,4 @@
-Rename Tool V3.8
+Rename Tool V4.0
 Maya Utility
 
 FEATURES
@@ -20,6 +20,9 @@ INSTALLATION
    will be created on the currently selected Shelf.
 5. Click the Rename shelf button to open the tool.
 
+After updating the source files, run the installer again and restart Maya
+to load the updated installed copy and clear cached Python modules.
+
 RUNNING FROM THE SCRIPT EDITOR
 ------------------------------
 import RenameTool_Launcher
@@ -32,6 +35,7 @@ rename_tool/
     constants.py
     core.py
     launcher.py
+    styles.py
     ui.py
     utils.py
 

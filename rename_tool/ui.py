@@ -8,8 +8,8 @@ from __future__ import annotations
 from maya import cmds # pyright: ignore[reportMissingImports]
 from functools import partial
 
-from .constants import PREFIXES, EXTRA_SUFFIXES, SUFFIXES, TOOL_VERSION, TOOL_DATE
-from . import core
+from .constants import PREFIXES, EXTRA_SUFFIXES, SUFFIXES, TOOL_VERSION, TOOL_DATE, TOOL_AUTHOR
+from . import core, styles
 from .utils import extract_suffixes, is_valid_name, strip_prefix, build_name
 
 
@@ -53,147 +53,150 @@ class RenameToolUI:
     def _sf_set(ctrl, text):
         cmds.scrollField(ctrl, e=True, text=text)
 
-    @staticmethod
-    def _sf_bgc(ctrl, rgb):
-        cmds.scrollField(ctrl, e=True, bgc=rgb)
-
     def _build_ui(self):
-        cmds.window(self.window, title=f"Rename {TOOL_VERSION}", widthHeight=(390, 725), sizeable=False)
-        cmds.columnLayout(adj=True, rs=2)
+        cmds.window(self.window, title=f"Rename {TOOL_VERSION}", widthHeight=(420, 890),
+                    sizeable=False, resizeToFitChildren=True)
+        cmds.columnLayout(adj=True, columnOffset=('both', 12))
+        cmds.separator(style='none', h=12)
 
-        cmds.rowLayout(nc=2, adjustableColumn=1, columnAlign=(1, 'center'), columnWidth2=(280, 60))
-        cmds.text(
-            label=f"~ Rename Tool {TOOL_VERSION} ~",
-            align='center', font='boldLabelFont',
-            annotation=f"Tool by JaimeBM ~{TOOL_DATE}~",
-            w=355
-        )
-        cmds.button(label="Reset Values", c=self.reset_values, w=80, bgc=(0.6, 0.2, 0.2), h=20)
+        cmds.rowLayout(nc=2, adjustableColumn=1, columnWidth2=(290, 106))
+        styles.tag(cmds.text(label="Rename Tool", align='left',
+                             annotation=f"{TOOL_AUTHOR} | {TOOL_DATE}"), "appName")
+        styles.tag(cmds.button(label="Reset values", c=self.reset_values, h=30), "danger")
         cmds.setParent('..')
-        cmds.separator(h=5, style='in')
+        cmds.separator(style='none', h=12)
 
-        cmds.frameLayout(label="Name", collapsable=False, mw=4, mh=2)
-        cmds.rowLayout(nc=3, adj=2, cw3=(30, 110, 60))
-        cmds.button(label='N', enable=True, w=30, h=20, c=self.get_name, bgc=(0.6, 0.6, 0.6))
-        self.renameField = cmds.textField(w=110, placeholderText='name_type', cc=self.preview_names)
-        cmds.button(label="Add", w=60, h=20, c=self.rename_objects, bgc=(0.6, 0.6, 0.6))
+        styles.tag(cmds.text(label="NAME", align='left'), "sectionLabel")
+        cmds.separator(style='none', h=4)
+        cmds.rowLayout(nc=3, adj=2, cw3=(66, 260, 70), columnAttach=[(2, 'left', 8), (3, 'left', 8)])
+        styles.tag(cmds.button(label='N', w=66, h=28, c=self.get_name), "secondaryAction")
+        self.renameField = cmds.textField(placeholderText='name_type', h=28, cc=self.preview_names)
+        styles.tag(cmds.button(label="Add", h=28, c=self.rename_objects), "accent")
         cmds.setParent('..')
-        cmds.setParent('..')
-        cmds.separator(h=5, style='in')
+        cmds.separator(style='single', h=12)
 
-        cmds.frameLayout(label="Prefix", collapsable=False, mw=4, mh=2)
-        cmds.rowLayout(nc=3, adj=2, cw3=(30, 110, 60))
-        cmds.button(label='P', enable=True, w=30, h=20, c=self.get_prefix_from_sel, bgc=(0.6, 0.6, 0.6))
-        self.prefixField = cmds.textField(w=110, placeholderText='prefix_', cc=self.preview_names)
-        cmds.button(label="Add", w=60, h=20, c=self.add_prefix, bgc=(0.6, 0.6, 0.6))
+        styles.tag(cmds.text(label="PREFIX", align='left'), "sectionLabel")
+        cmds.separator(style='none', h=4)
+        cmds.rowLayout(nc=3, adj=2, cw3=(66, 260, 70), columnAttach=[(2, 'left', 8), (3, 'left', 8)])
+        styles.tag(cmds.button(label='P', w=66, h=28, c=self.get_prefix_from_sel), "secondaryAction")
+        self.prefixField = cmds.textField(placeholderText='prefix_', h=28, cc=self.preview_names)
+        styles.tag(cmds.button(label="Add", h=28, c=self.add_prefix), "accent")
         cmds.setParent('..')
-        cmds.setParent('..')
-
-        cmds.text(label="Quick Prefix Buttons:", align='center', font='boldLabelFont')
-        cmds.rowLayout(nc=6, cw6=[58.33] * 6)
+        cmds.separator(style='none', h=8)
+        cmds.rowLayout(nc=6, cw6=[66] * 6, generalSpacing=0)
         for p in PREFIXES:
-            cmds.button(label=p, w=63, h=20, bgc=(0.3, 0.0, 0.0), c=partial(self.set_prefix, p))
+            cmds.button(label=p, w=66, h=28, c=partial(self.set_prefix, p))
         cmds.setParent('..')
-        cmds.separator(h=5, style='in')
+        cmds.separator(style='single', h=12)
 
-        cmds.frameLayout(label="Suffix", collapsable=False, mw=4, mh=2)
-        cmds.rowLayout(nc=3, adj=2, cw3=(30, 110, 60))
-        cmds.button(label='S', enable=True, w=30, h=20, c=self.get_suffix_from_sel, bgc=(0.6, 0.6, 0.6))
-        self.suffixField = cmds.textField(w=110, placeholderText='_suffix1', cc=self.preview_names)
-        cmds.button(label="Add", w=60, h=20, c=self.add_suffix, bgc=(0.6, 0.6, 0.6))
+        styles.tag(cmds.text(label="SUFFIX", align='left'), "sectionLabel")
+        cmds.separator(style='none', h=4)
+        cmds.rowLayout(nc=3, adj=2, cw3=(66, 260, 70), columnAttach=[(2, 'left', 8), (3, 'left', 8)])
+        styles.tag(cmds.button(label='S', w=66, h=28, c=self.get_suffix_from_sel), "secondaryAction")
+        self.suffixField = cmds.textField(placeholderText='_suffix1', h=28, cc=self.preview_names)
+        styles.tag(cmds.button(label="Add", h=28, c=self.add_suffix), "accent")
         cmds.setParent('..')
+        cmds.separator(style='none', h=8)
 
-        cmds.rowLayout(nc=2, adjustableColumn=2, columnAlign=(1, 'right'), columnWidth2=(130, 210))
-        cmds.text(label="Quick Suffix Target:", align='right', font='boldLabelFont')
+        cmds.rowLayout(nc=2, adjustableColumn=2, columnWidth2=(130, 266))
+        cmds.text(label="Quick suffix target:", align='left')
         self.quickSuffixTarget = cmds.radioButtonGrp(
-            labelArray2=['Suffix', 'Second Suffix'], numberOfRadioButtons=2,
-            select=1, cw2=(90, 110), sl=1, cc=self.preview_names
+            labelArray2=['Suffix', 'Second suffix'], numberOfRadioButtons=2,
+            cw2=(100, 150), sl=1, cc=self.preview_names
         )
         cmds.setParent('..')
-        cmds.setParent('..')
-        cmds.separator(h=5, style='in')
-
-        cmds.text(label="Quick Suffix Buttons:", align='center', font='boldLabelFont')
-        cmds.rowLayout(nc=6, cw6=[63] * 6)
+        cmds.separator(style='none', h=8)
+        cmds.rowLayout(nc=6, cw6=[66] * 6, generalSpacing=0)
         for s in ['_ctrl', '_jnt', '_null', '_loc', '_geo', '_old']:
-            cmds.button(label=s, w=63, h=20, bgc=(0.3, 0.0, 0.0), c=partial(self.quick_suffix, s))
+            cmds.button(label=s, w=66, h=28, c=partial(self.quick_suffix, s))
         cmds.setParent('..')
-
-        cmds.rowLayout(nc=6, cw6=[63] * 6)
+        cmds.rowLayout(nc=6, cw6=[66] * 6, generalSpacing=0)
         for s in ['_CTRL', '_JNT', '_NULL', '_LOC', '_GEO', '_OLD']:
-            cmds.button(label=s, w=63, h=20, bgc=(0.3, 0.0, 0.0), c=partial(self.quick_suffix, s))
+            cmds.button(label=s, w=66, h=28, c=partial(self.quick_suffix, s))
         cmds.setParent('..')
+        cmds.separator(style='none', h=4)
+        styles.tag(cmds.button(label="More...", h=28, c=self.open_extra_suffix_window), "secondaryAction")
+        cmds.separator(style='single', h=12)
 
-        cmds.button(label="More...", h=20, c=self.open_extra_suffix_window, bgc=(0.2, 0.2, 0.5))
-        cmds.separator(h=5, style='in')
-
-        cmds.frameLayout(label="Second Suffix", collapsable=False, mw=4, mh=2)
-        cmds.rowLayout(nc=4, adj=3, cw4=(20, 30, 220, 60))
-        self.enableSecondSuffixCheckbox = cmds.checkBox(v=False, cc=self.toggle_second_suffix_ui)
-        cmds.button(label='S2', enable=True, w=30, h=20, c=self.get_second_suffix_from_sel, bgc=(0.6, 0.6, 0.6))
-        self.secondSuffixField = cmds.textField(enable=False, placeholderText='_suffix2', cc=self.preview_names)
-        self.secondSuffixAddBtn = cmds.button(label="Add", enable=False, w=60, h=20, c=self.add_second_suffix, bgc=(0.6, 0.6, 0.6))
+        styles.tag(cmds.text(label="SECOND SUFFIX", align='left'), "sectionLabel")
+        cmds.separator(style='none', h=4)
+        cmds.rowLayout(nc=4, adj=3, cw4=(96, 40, 190, 70),
+                       columnAttach=[(2, 'left', 8), (3, 'left', 8), (4, 'left', 8)])
+        self.enableSecondSuffixCheckbox = cmds.checkBox(label="Enable", w=88, v=False, cc=self.toggle_second_suffix_ui)
+        styles.tag(cmds.button(label='S2', h=28, c=self.get_second_suffix_from_sel), "secondaryAction")
+        self.secondSuffixField = cmds.textField(enable=False, placeholderText='_suffix2', h=28, cc=self.preview_names)
+        self.secondSuffixAddBtn = cmds.button(label="Add", enable=False, h=28, c=self.add_second_suffix)
+        styles.tag(self.secondSuffixAddBtn, "accent")
         cmds.setParent('..')
-        cmds.setParent('..')
-        cmds.separator(h=5, style='in')
+        cmds.separator(style='single', h=12)
 
         self.skipNumberCheckbox = cmds.checkBox(label="Do not add a number", v=True, cc=self.preview_names)
+        cmds.separator(style='none', h=4)
         self.preservePartsCheckbox = cmds.checkBox(label="Preserve existing suffix", v=False, cc=self.preview_names)
+        cmds.separator(style='none', h=4)
         self.nameFirstCheckbox = cmds.checkBox(
-            label="Name-First Order (name_prefix_suffix1_suffix2)",
+            label="Name-first order (name_prefix_suffix1_suffix2)",
             v=False,
             cc=self.preview_names
         )
+        cmds.separator(style='none', h=12)
 
-        cmds.separator(h=5, style='in')
-
-        cmds.button(label="Apply PREFIX, NAME and a SUFFIX", bgc=(0.0, 0.3, 0.0), c=self.full_rename)
-        cmds.separator(h=5, style='in')
-
-        cmds.rowLayout(nc=2, adjustableColumn=2, columnAlign=(1, 'center'), columnWidth2=(195, 195))
-        cmds.button(label="Delete Prefix", w=195, h=20, c=self.delete_prefix, bgc=(0.6, 0.6, 0.6))
-        cmds.button(label="Delete Suffix", w=195, h=20, c=self.delete_suffix, bgc=(0.6, 0.6, 0.6))
+        styles.tag(cmds.button(label="Apply prefix, name and suffix", h=30, c=self.full_rename), "confirm")
+        cmds.separator(style='none', h=12)
+        cmds.rowLayout(nc=2, columnWidth2=(198, 198), generalSpacing=0)
+        styles.tag(cmds.button(label="Delete prefix", w=198, h=28, c=self.delete_prefix), "secondaryAction")
+        styles.tag(cmds.button(label="Delete suffix", w=198, h=28, c=self.delete_suffix), "secondaryAction")
         cmds.setParent('..')
-        cmds.separator(h=5, style='in')
+        cmds.separator(style='single', h=12)
 
-        cmds.frameLayout(label="Search & Replace", collapsable=False, mw=4, mh=2)
-        cmds.rowLayout(nc=2, cw2=(190, 195), adjustableColumn=2)
-        self.searchField = cmds.textField(w=190, placeholderText='Search...', cc=self.preview_names)
-        self.replaceField = cmds.textField(w=195, placeholderText='Replace...', cc=self.preview_names)
+        styles.tag(cmds.text(label="SEARCH & REPLACE", align='left'), "sectionLabel")
+        cmds.separator(style='none', h=4)
+        cmds.rowLayout(nc=2, cw2=(198, 198), generalSpacing=0)
+        self.searchField = cmds.textField(placeholderText='Search...', w=198, h=28, cc=self.preview_names)
+        self.replaceField = cmds.textField(placeholderText='Replace...', w=198, h=28, cc=self.preview_names)
+        styles.tag(self.searchField, "joinedField")
+        styles.tag(self.replaceField, "joinedField")
         cmds.setParent('..')
+        cmds.separator(style='none', h=8)
+        cmds.rowLayout(nc=3, cw3=(132, 132, 132), generalSpacing=0)
+        styles.tag(cmds.button(label="Selection", w=132, h=28, c=partial(self.search_replace, 'selection')), "secondaryAction")
+        styles.tag(cmds.button(label="Hierarchy", w=132, h=28, c=partial(self.search_replace, 'hierarchy')), "secondaryAction")
+        styles.tag(cmds.button(label="All", w=132, h=28, c=partial(self.search_replace, 'all')), "secondaryAction")
+        cmds.setParent('..')
+        cmds.separator(style='single', h=12)
 
-        cmds.rowLayout(nc=3, cw3=(125, 125, 125))
-        cmds.button(label="Selection", w=125, c=partial(self.search_replace, 'selection'))
-        cmds.button(label="Hierarchy", w=125, c=partial(self.search_replace, 'hierarchy'))
-        cmds.button(label="All", w=125, c=partial(self.search_replace, 'all'))
-        cmds.setParent('..')
-        cmds.setParent('..')
-
-        cmds.separator(h=5, style='in')
-
-        cmds.frameLayout(label="Preview", collapsable=False, mw=4, mh=2)
-        self.previewField = cmds.scrollField(editable=False, wordWrap=False, h=30)
-        cmds.button(label="Update Preview", c=self.preview_names, align='center', h=20)
-        cmds.setParent('..')
-        cmds.separator(h=5, style='in')
+        styles.tag(cmds.text(label="PREVIEW", align='left'), "sectionLabel")
+        cmds.separator(style='none', h=4)
+        self.previewField = cmds.scrollField(editable=False, wordWrap=False, h=48)
+        cmds.separator(style='none', h=8)
+        styles.tag(cmds.button(label="Update preview", c=self.preview_names, h=28), "secondaryAction")
+        cmds.separator(style='none', h=16)
+        styles.apply(self.window)
 
     def open_extra_suffix_window(self, *_):
         win_name = "ExtraSuffixWin"
         if cmds.window(win_name, exists=True):
             cmds.deleteUI(win_name, window=True)
 
-        cmds.window(win_name, title="Extra Suffixes", widthHeight=(290, 55), sizeable=True)
-        cmds.columnLayout(adj=True, rs=2)
+        if cmds.windowPref(win_name, exists=True):
+            cmds.windowPref(win_name, edit=True, widthHeight=(304, 140))
+        cmds.window(win_name, title="Extra suffixes", widthHeight=(304, 140),
+                    sizeable=False, resizeToFitChildren=True)
+        cmds.columnLayout(adj=True, columnOffset=('both', 12), rs=0)
+        cmds.separator(style='none', h=8)
 
         row = []
         for i, suf in enumerate(EXTRA_SUFFIXES, 1):
             row.append(suf)
             if i % 4 == 0 or i == len(EXTRA_SUFFIXES):
-                cmds.rowLayout(nc=len(row))
+                cmds.rowLayout(nc=len(row), columnWidth=[(j, 70) for j in range(1, len(row) + 1)],
+                               generalSpacing=0)
                 for s in row:
-                    cmds.button(label=s, w=70, h=20, bgc=(0.3, 0.0, 0.0), c=partial(self.quick_suffix, s))
+                    cmds.button(label=s, w=70, h=28, c=partial(self.quick_suffix, s))
                 cmds.setParent('..')
                 row = []
+        cmds.separator(style='none', h=12)
+        styles.apply(win_name)
         cmds.showWindow(win_name)
 
     def rename_objects(self, *_):
@@ -445,16 +448,17 @@ class RenameToolUI:
 
             if new_name == old_name:
                 self._sf_set(self.previewField, f"{old_name} selected")
-                self._sf_bgc(self.previewField, (0.1, 0.3, 0.3))
+                styles.tag(self.previewField, "previewSelected")
             elif not is_valid_name(new_name):
                 self._sf_set(self.previewField, "Contains forbidden characters")
-                self._sf_bgc(self.previewField, (0.4, 0.2, 0.2))
+                styles.tag(self.previewField, "previewError")
             else:
                 self._sf_set(self.previewField, f"{old_name} -> {new_name}")
-                self._sf_bgc(self.previewField, (0.2, 0.4, 0.2))
+                styles.tag(self.previewField, "previewSuccess")
         else:
             if not base and not prefix_val and not suffix_val and not suffix2_val:
                 self._sf_set(self.previewField, "")
+                styles.tag(self.previewField, "")
                 return
             index = None if skip else 1
             suffix = "" if preserve else suffix_val
@@ -468,11 +472,11 @@ class RenameToolUI:
                 name_first=name_first
             )
             self._sf_set(self.previewField, new_name)
-            self._sf_bgc(self.previewField, (0.2, 0.4, 0.2))
+            styles.tag(self.previewField, "previewSuccess")
 
     def clear_preview(self):
         self._sf_set(self.previewField, "")
-        self._sf_bgc(self.previewField, (0.2, 0.2, 0.2))
+        styles.tag(self.previewField, "")
 
     def reset_values(self, *_):
         self._tf_set(self.renameField, "")

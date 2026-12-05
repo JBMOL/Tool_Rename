@@ -1,5 +1,5 @@
 """
-Single-file Launcher for Rename Tool V3.5 (modular, cmds-only)
+Single-file Launcher for Rename Tool V4.0
 
 The launcher resolves its package relative to this file, so it works from
 any installation directory.
