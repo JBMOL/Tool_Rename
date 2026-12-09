@@ -1,6 +1,10 @@
 Rename Tool V4.0
 Maya Utility
 
+## Screenshot
+
+![Rename Tool V4.0 interface](rename_tool/images/RenameToolV4.0.png)
+
 FEATURES
 --------
 - Rename selected transforms with optional sequential numbering.
